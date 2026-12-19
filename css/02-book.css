@@ -1,4 +1,4 @@
-/* Encounter Coffee Beans — 本（COFFEE BEANS MENU）と予備ページ */
+/* Encounter Coffee Beans — 本（COFFEE BEANS MENU）・お知らせ欄・フッター */
 /* ============================================================
    ② 本をめくるメニュー
 ============================================================ */
@@ -214,23 +214,42 @@
 }
 
 /* ============================================================
-   ③ 予備ページ
+   ③ お知らせ（Ver12：トップ演出と本のメニューの間）
+   文章は BASE の「お知らせバナー App」で入力したものが入ります。
 ============================================================ */
-.spare{
+.ecb-notice{
   width:min(760px, 92%);
-  border:1px dashed rgba(63,52,39,.4);
-  padding:70px 32px;
+  margin:0 auto;
+  padding:20px 24px 18px;
+  border:1px solid rgba(26,26,26,.35);
+  background:rgba(234,223,200,.35);
   text-align:center;
 }
-/* PCではトップページの中身を最大800pxにそろえる（Ver10） */
+/* PCではトップページの中身を最大800pxにそろえる */
 @media (min-width:900px){
-  .spare{ width:min(800px, 100%) }
+  .ecb-notice{ width:min(800px, calc(100% - 80px)) }
 }
-.spare h3{font-size:17px; letter-spacing:.3em; margin-bottom:16px}
-.spare p{
+.ecb-notice__title{
+  font-size:15px; letter-spacing:.4em; padding-left:.4em;
+  margin:0 0 10px;
+}
+.ecb-notice__body{
   font-family:'Zen Kaku Gothic New',sans-serif;
-  font-size:12px; line-height:2.2; letter-spacing:.08em; opacity:.65;
+  font-size:15px; line-height:1.8; letter-spacing:.06em;
+  overflow-wrap:anywhere;
 }
+/* BASE のバナーは本来ページの最上部に固定で出るため、この欄の中では普通の配置に戻す */
+.ecb-notice__body > *{
+  position:static !important; inset:auto !important; transform:none !important;
+  width:auto !important; max-width:100% !important; min-height:0 !important;
+  margin:0 !important; z-index:auto !important; box-shadow:none !important;
+}
+.ecb-notice__body a{ color:inherit }
+/* 中身が空のときは欄ごと隠す */
+.ecb-notice:has(.ecb-notice__body:empty){ display:none }
+/* お知らせの下の本のメニューは、上の余白を少し詰める */
+.ecb-notice + .section{ padding-top:64px }
+
 footer{
   padding:36px; text-align:center;
   font-family:'Zen Kaku Gothic New',sans-serif;

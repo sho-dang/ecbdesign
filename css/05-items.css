@@ -1,4 +1,4 @@
-/* Encounter Coffee Beans — 商品一覧・商品詳細ページ・About ページ（Ver11）
+/* Encounter Coffee Beans — 商品一覧・商品詳細ページ・About ページ（Ver12）
    base-paste.html の「③ 商品一覧」「商品詳細ページ」「About ページ」のスタイルです。
    配色は他のファイルと共通（紙 #eadfc8 ／ 墨 #1a1a1a ／ 臙脂 #8b3a2f ／ 表紙 #71422F）。 */
 
@@ -92,6 +92,63 @@
   white-space:nowrap;                   /* 金額は改行させない */
 }
 
+/* ===== Ver12：同じ銘柄の 100g／50g を1行にまとめた表示（04-items.js が作ります） =====
+   画像｜銘柄名の下に「100g 価格」「50g 価格」のボタン。ボタンからそれぞれの商品ページへ進みます。 */
+.ecb-item--group{
+  display:flex; align-items:center;
+  gap:16px;
+  padding:14px 4px;
+}
+.ecb-item--group .ecb-item__thumb{ text-decoration:none }
+@media (hover:hover){
+  .ecb-item--group .ecb-item__thumb:hover img{ transform:scale(1.05) }
+}
+.ecb-item--group .ecb-item__body{
+  flex-direction:column; align-items:flex-start; justify-content:center;
+  gap:10px;
+}
+.ecb-item--group .ecb-item__name{ color:#1a1a1a; text-decoration:none; word-break:keep-all }   /* 長い銘柄名は「国名」と「銘柄」の間の空白で折り返す */
+@media (hover:hover){
+  .ecb-item--group .ecb-item__name:hover{ color:#8b3a2f }
+}
+
+/* 内容量のボタン（商品一覧・商品ページ共通） */
+.ecb-sizes{ display:flex; flex-wrap:wrap; gap:8px }
+.ecb-size{
+  display:inline-flex; align-items:baseline; gap:8px;
+  padding:6px 12px 5px;
+  border:1px solid rgba(26,26,26,.55);
+  color:#1a1a1a; background:transparent; text-decoration:none;
+  font-family:'Zen Kaku Gothic New',sans-serif;
+  font-size:13px; letter-spacing:.06em; line-height:1.4;
+  white-space:nowrap;
+  transition:background .25s, color .25s;
+}
+.ecb-size__g{ font-family:'Shippori Mincho',serif; font-weight:700; letter-spacing:.08em }
+.ecb-size__sold{ font-size:11px; letter-spacing:.1em }
+.ecb-size.is-sold{ color:#6b6b6b; border-color:rgba(26,26,26,.3) }   /* 売り切れは少し淡く（文字は読める濃さを保つ） */
+@media (hover:hover){
+  a.ecb-size:hover{ background:#1a1a1a; color:#eadfc8; border-color:#1a1a1a }
+}
+.ecb-size.is-current{ background:#1a1a1a; color:#eadfc8; border-color:#1a1a1a; cursor:default }
+/* 幅の狭いスマホ（380px未満）では、100g と 50g のボタンが1行に並ぶように少し詰める */
+@media (max-width:379px){
+  .ecb-item--group{ gap:12px }
+  .ecb-sizes{ gap:6px }
+  .ecb-size{ padding:5px 8px 4px; gap:6px; font-size:12px; letter-spacing:.04em }
+}
+
+/* 本のメニューから飛んできた行を少しの間だけ色付け */
+.ecb-item{ scroll-margin:80px 0 }
+.ecb-item.is-target{ animation:ecbTarget 2s ease-out }
+@keyframes ecbTarget{
+  from{ background:rgba(139,58,47,.18) }
+  to  { background:transparent }
+}
+@media (prefers-reduced-motion: reduce){
+  .ecb-item.is-target{ animation:none; background:rgba(139,58,47,.1) }
+}
+
 /* 商品が無いとき */
 .ecb-empty{
   font-family:'Zen Kaku Gothic New',sans-serif;
@@ -130,6 +187,14 @@
   margin:0 0 20px;
   padding-bottom:18px;
   border-bottom:1px solid rgba(26,26,26,.35);
+}
+
+/* Ver12：内容量の切り替え（同じ銘柄の別の内容量が公開されているときだけ 04-items.js が出します） */
+.ecb-size-select{ margin:0 0 22px }
+.ecb-size-select__label{
+  font-family:'Zen Kaku Gothic New',sans-serif;
+  font-size:12px; letter-spacing:.16em; opacity:.8;
+  margin:0 0 8px;
 }
 
 /* BASEが出力する注意文（販売期間・予約など） */
