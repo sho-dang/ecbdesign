@@ -1,13 +1,9 @@
-/* Encounter Coffee Beans — 商品一覧・商品詳細ページ・About ページ（Ver12）
+/* Encounter Coffee Beans — 商品一覧・商品詳細ページ・About ページ（Ver13）
    base-paste.html の「③ 商品一覧」「商品詳細ページ」「About ページ」のスタイルです。
    配色は他のファイルと共通（紙 #eadfc8 ／ 墨 #1a1a1a ／ 臙脂 #8b3a2f ／ 表紙 #71422F）。 */
 
-/* ===== セクション見出しの補助 ===== */
-.section-sub{
-  font-family:'Zen Kaku Gothic New',sans-serif;
-  font-size:10px; letter-spacing:.2em; opacity:.55;
-  margin:-2px 0 34px;
-}
+/* ===== セクション見出し（Ver13：日本語の主見出しの下に、一覧までの余白を取る） ===== */
+#item-list .section-title{ margin-bottom:40px }
 
 /* ===== 商品一覧（Ver9：1列のリスト表示） =====
    1行に「画像｜商品名｜金額」を並べ、行の間を罫線で区切ります（本の目次のような見た目）。
@@ -62,14 +58,14 @@
   .ecb-item__link:hover .ecb-item__thumb img{ transform:scale(1.05) }
 }
 
-/* 売り切れ表示（小さな画像に合わせて文字も小さめ） */
+/* 売り切れ表示（Ver13：「SOLD OUT」→「売り切れ」。日本語は 11px で読める大きさに） */
 .ecb-item__sold{
   position:absolute; inset:0;
   display:flex; align-items:center; justify-content:center;
   background:rgba(26,26,26,.55);
   color:#eadfc8;
   font-family:'Shippori Mincho',serif;
-  font-size:9px; letter-spacing:.14em;
+  font-size:11px; letter-spacing:.08em;
   text-align:center; line-height:1.3;
 }
 
@@ -125,7 +121,7 @@
   transition:background .25s, color .25s;
 }
 .ecb-size__g{ font-family:'Shippori Mincho',serif; font-weight:700; letter-spacing:.08em }
-.ecb-size__sold{ font-size:11px; letter-spacing:.1em }
+.ecb-size__sold{ font-size:11px; letter-spacing:.04em }
 .ecb-size.is-sold{ color:#6b6b6b; border-color:rgba(26,26,26,.3) }   /* 売り切れは少し淡く（文字は読める濃さを保つ） */
 @media (hover:hover){
   a.ecb-size:hover{ background:#1a1a1a; color:#eadfc8; border-color:#1a1a1a }
@@ -234,12 +230,22 @@
 @media (hover:hover){
   .ecb-detail__cart .purchaseButton__btn:hover{ background:#8b3a2f; border-color:#8b3a2f }
 }
+.ecb-detail__cart .purchaseButton__btn--noItem,
 .ecb-detail__cart .purchaseButton__btn--soldOut,
 .ecb-detail__cart .purchaseButton__btn--endOfSale,
 .ecb-detail__cart .purchaseButton__btn--comingSoonStay,
 .ecb-detail__cart .purchaseButton__btn--notApplying{
   background:transparent; color:#1a1a1a; border-color:rgba(26,26,26,.45);
   cursor:default;
+}
+/* Ver13：在庫切れのとき BASE のボタンに出る「SOLD OUT」を「売り切れ」と表示する
+   （BASE が出力するボタンそのものは変えず、見た目の文字だけを差し替えています） */
+.ecb-detail__cart .purchaseButton__btn--noItem,
+.ecb-detail__cart .purchaseButton__btn--soldOut{ display:inline-block; width:auto; font-size:0; letter-spacing:0 }
+.ecb-detail__cart .purchaseButton__btn--noItem::after,
+.ecb-detail__cart .purchaseButton__btn--soldOut::after{
+  content:"売り切れ";
+  font-size:14px; letter-spacing:.2em; padding-left:.2em;
 }
 
 /* --- 説明文 --- */
@@ -280,10 +286,11 @@
   color:#1a1a1a;
 }
 /* Ver11：見出しを大きく、本文はプライバシー・特商法と同じ 15px・行間1.9 にそろえる */
-.ecb-about .section-title{ font-size:24px; letter-spacing:.32em; padding-left:.32em; margin-bottom:8px }
-.ecb-about .section-sub{ font-size:12px; letter-spacing:.24em; opacity:.75; margin-bottom:0 }
+/* Ver13：主見出しを日本語「お店について」に。英語「ABOUT」は上に小さく */
+.ecb-about .section-title{ font-size:22px; letter-spacing:.2em; padding-left:.2em; margin-bottom:0 }
+.ecb-about .section-en{ font-size:12px }
 @media (max-width:600px){
-  .ecb-about .section-title{ font-size:21px }
+  .ecb-about .section-title{ font-size:20px }
 }
 .ecb-about__text{
   font-family:'Zen Kaku Gothic New',sans-serif;

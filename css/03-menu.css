@@ -37,7 +37,7 @@
 .menu-toggle.open .mt-icon span{opacity:0}
 .menu-toggle.open .mt-icon::before{opacity:1; transform:rotate(45deg)}
 .menu-toggle.open .mt-icon::after{opacity:1; transform:rotate(-45deg)}
-.mt-label{font-size:9px; letter-spacing:.18em; line-height:1}
+.mt-label{font-size:11px; letter-spacing:.02em; line-height:1}   /* Ver13：「メニュー」「閉じる」の日本語表記に合わせる */
 .side-menu{
   position:fixed; top:0; left:0; z-index:99998;
   height:100vh; width:min(280px, 82vw);
@@ -80,18 +80,13 @@
 .side-menu nav a{
   display:block;
   color:#1a1a1a; text-decoration:none;
-  font-size:14px; letter-spacing:.16em;   /* Ver11：15px・.25em → 14px・.16em（不自然な改行を防ぐ） */
+  font-size:14px; letter-spacing:.05em;   /* Ver13：項目がすべて日本語になったため、文字間隔を .05em にそろえる */
   line-height:1.6;
   padding:16px 4px;
   border-bottom:1px solid rgba(26,26,26,.55);
   cursor:pointer;
   text-wrap:balance;                      /* 万一折り返すときは、行の長さをそろえる（「〜ポリシ／ー」のような1文字だけの行を防ぐ） */
 }
-/* 日本語の長い項目は文字間隔を控えめに（「特定商取引法に基づく表記」をPCのサイドバーで1行に収める） */
-.side-menu nav a[href*="item-list"],
-.side-menu nav a[href*="inquiry"],
-.side-menu nav a[href*="privacy"],
-.side-menu nav a[href*="law"]{ letter-spacing:.05em }
 @media (hover:hover){ .side-menu nav a:hover{color:#1a1a1a; opacity:.55} }
 .side-menu a, .side-menu a:visited, .side-menu a:active{color:#1a1a1a}
 .overlay{

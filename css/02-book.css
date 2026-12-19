@@ -1,12 +1,15 @@
-/* Encounter Coffee Beans — 本（COFFEE BEANS MENU）・お知らせ欄・フッター */
+/* Encounter Coffee Beans — 本（コーヒー豆メニュー）・お知らせ欄・フッター */
 /* ============================================================
    ② 本をめくるメニュー
 ============================================================ */
 .section{padding:90px 16px; display:flex; flex-direction:column; align-items:center}
-.section-title{font-size:15px; letter-spacing:.4em; margin-bottom:6px}
-.section-sub{
-  font-family:'Zen Kaku Gothic New',sans-serif;
-  font-size:10px; letter-spacing:.2em; opacity:.55; margin-bottom:40px;
+/* Ver13：見出しを日本語に。英語は主見出しの上に小さく添える（.section-en）
+   .section-en は上の余白の中に置くため、主見出しから下の位置は Ver12 と変わりません。 */
+.section-title{font-size:17px; letter-spacing:.2em; padding-left:.2em; margin-bottom:6px; text-align:center}
+.section-en{
+  font-size:11px; letter-spacing:.32em; padding-left:.32em;
+  line-height:14px; margin:-22px 0 8px;
+  opacity:.6;
 }
 /* 本のサイズは JS が画面に合わせて --book-w / --book-h に設定します */
 :root{ --book-w:340px; --book-h:460px; }
