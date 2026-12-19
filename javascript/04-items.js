@@ -1,4 +1,4 @@
-/* Encounter Coffee Beans — 商品リストと商品ページの補助（Ver12・04-items.js）
+/* Encounter Coffee Beans — 商品リストと商品ページの補助（Ver12・04-items.js／Ver13 で表記を日本語に）
 
    ・トップの商品一覧
        商品名に「100g」「50g」が入っている同じ銘柄の商品を1行にまとめ、
@@ -8,6 +8,9 @@
        該当する行が無いとき（商品が非公開・未登録など）は、これまでどおり商品一覧の見出しへ移動します。
    ・商品ページ
        同じ銘柄の別の内容量（100g／50g）が公開されていれば、価格つきの切り替えボタンを出します。
+   ・価格の表記（Ver13）
+       BASE が出力する「¥1,150」を、商品一覧・商品ページでは「1,150円」と表示します。
+       （カート・送料案内・決済画面は BASE の表示のため「¥」のままです）
 
    商品名の例：「グアテマラ レタナ 100g」「グアテマラ レタナ（50g）」「【50g】グアテマラ レタナ」
    02-book.js・03-menu.js の処理には手を加えず、このファイルだけで動きます。
@@ -31,6 +34,19 @@
     if (!bean) return null;
     return { grams: parseInt(toHalf(m[1]), 10), bean: bean, key: keyOf(bean) };
   }
+  /* 価格の表記：「¥1,150」→「1,150円」（Ver13）。形が違うときは変えずにそのまま返す */
+  function yen(text){
+    var t = String(text || "").trim();
+    var m = t.match(/^[¥￥]\s*([0-9０-９,，]+)$/);
+    return m ? toHalf(m[1]).replace(/，/g, ",") + "円" : t;
+  }
+  function localizePrices(){
+    Array.prototype.forEach.call(document.querySelectorAll(".ecb-item__price, .ecb-detail__price"), function(p){
+      var t = yen(p.textContent);
+      if (t !== p.textContent.trim()) p.textContent = t;
+    });
+  }
+
   /* 銘柄名どうしの一致（「ドミニカ ラミレス」と「ドミニカ ラミレス農園」のような違いも同じとみなす） */
   function sameBean(a, b){ return !!a && !!b && (a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0); }
 
@@ -56,7 +72,7 @@
     var price = li.querySelector(".ecb-item__price");
     info.li = li;
     info.href = a.getAttribute("href");
-    info.price = price ? price.textContent.trim() : "";
+    info.price = price ? yen(price.textContent) : "";
     info.sold = !!li.querySelector(".ecb-item__sold");
     info.img = img ? img.getAttribute("src") : "";
     return info;
@@ -67,7 +83,7 @@
     var kids = [
       el("span", { "class": "ecb-size__g", text: it.grams + "g" }),
       it.price ? el("span", { "class": "ecb-size__price", text: it.price }) : null,
-      it.sold ? el("span", { "class": "ecb-size__sold", text: "SOLD OUT" }) : null
+      it.sold ? el("span", { "class": "ecb-size__sold", text: "売り切れ" }) : null
     ];
     var cls = "ecb-size" + (current ? " is-current" : "") + (it.sold ? " is-sold" : "");
     return current
@@ -108,7 +124,7 @@
       var allSold = sizes.every(function(it){ return it.sold; });
       var thumb = el("a", { "class": "ecb-item__thumb", href: main.href, "aria-label": main.bean + "（" + main.grams + "g）の商品ページ" }, [
         withImg ? el("img", { src: withImg.img, alt: main.bean, loading: "lazy" }) : null,
-        allSold ? el("span", { "class": "ecb-item__sold", text: "SOLD OUT" }) : null
+        allSold ? el("span", { "class": "ecb-item__sold", text: "売り切れ" }) : null
       ]);
       var body = el("div", { "class": "ecb-item__body" }, [
         el("a", { "class": "ecb-item__name", href: main.href, text: main.bean }),
@@ -191,6 +207,7 @@
   }
 
   function init(){
+    localizePrices();
     groupItemList();
     sizeSelector();
   }

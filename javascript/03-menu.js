@@ -21,7 +21,7 @@ function initSideMenu(){
     toggle.classList.toggle("open", open);
     toggle.setAttribute("aria-expanded", open);
     toggle.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
-    if (mtLabel) mtLabel.textContent = open ? "CLOSE" : "MENU";
+    if (mtLabel) mtLabel.textContent = open ? "閉じる" : "メニュー";   // Ver13：日本語表記
   }
 
   toggle.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
