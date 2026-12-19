@@ -1,4 +1,4 @@
-/* Encounter Coffee Beans — 本（コーヒー豆メニュー）・お知らせ欄・フッター */
+/* Encounter Coffee Beans — 本（コーヒー豆メニュー）・お知らせ欄・フッター（Ver14） */
 /* ============================================================
    ② 本をめくるメニュー
 ============================================================ */
@@ -65,7 +65,9 @@
 
   /* 左右のタップ領域は、本が今いる位置に合わせる */
   .book-wrap .tap-zone{width:26px}
-  .book-wrap .tap-prev{left:var(--book-w)}
+  /* Ver14：見開きのときの「前へ」は、左ページ（空白ページ）の左端に置く
+     （以前は右ページの左端＝見開きの真ん中だった）。スマホは変更なし */
+  .book-wrap .tap-prev{left:0}
   .book-wrap .tap-next{right:0}
   .book-wrap[data-pos="center"] .tap-prev{ left:calc(var(--book-w) / 2) }
   .book-wrap[data-pos="center"] .tap-next{ right:calc(var(--book-w) / 2) }
@@ -99,7 +101,7 @@
 .page-inner{
   width:100%; height:100%;
   box-sizing:border-box;               /* 余白込みで幅100%（無いと右にずれて中央にならない） */
-  padding:32px 28px 40px;
+  padding:32px 28px 30px;              /* Ver14：ページ番号を廃止したので下の余白を詰める */
   display:flex; flex-direction:column;
   background-image:
     repeating-linear-gradient(0deg, rgba(120,90,40,.03) 0 2px, transparent 2px 6px),
@@ -112,57 +114,81 @@
    紙の質感グラデーションは3D回転中に毎フレーム再計算されるため、
    アニメーション中だけ切り、静止したら元に戻します。 */
 .book-wrap.is-flipping .page{ will-change:transform }
-.book-wrap.is-flipping .page-inner,
-.book-wrap.is-flipping .cover .page-inner{ background-image:none }
-.book-wrap.is-flipping .cover .page-inner::after{ display:none }
-/* ===== 表紙・裏表紙：擦れた紙表紙の質感 × 古書クロス装の色味 ===== */
+.book-wrap.is-flipping .page-inner{ background-image:none }
+/* ===== 表紙・裏表紙（Ver14：添付デザイン。薄いモカベージュの紙・細い二重枠・背表紙の線）=====
+   色・枠・背表紙の線・文字は CSS と文字で描き、コーヒー豆の線画だけ画像（Image/cover-illust.webp）。
+   大きさは 1em ＝ 本の幅の1% にして、本の大きさに合わせて全体が拡大縮小します。 */
 .cover{
-  background:#71422F;                  /* 木の雰囲気に寄せた赤褐色 */
-  color:#EFDFCE;
-  border:none;                         /* 枠は廃止 */
-  box-shadow:inset 0 0 50px rgba(25,10,5,.6);
+  background:#dcb598;                  /* 薄いモカベージュ */
+  color:#5a2a17; border:none; box-shadow:none;
 }
-.cover .page-inner{
-  align-items:center; justify-content:center; text-align:center;
-  /* 不規則な染みと擦れ（画像を使わずグラデーションの重ねで表現） */
-  background-image:
-    radial-gradient(ellipse 30% 22% at 22% 24%, rgba(25,10,5,.13), transparent 70%),
-    radial-gradient(ellipse 25% 30% at 78% 66%, rgba(25,10,5,.12), transparent 70%),
-    radial-gradient(ellipse 35% 25% at 55% 85%, rgba(255,235,210,.06), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(25,10,5,.035) 0 1px, transparent 1px 5px);
-  background-size:100% 100%, 100% 100%, 100% 100%, auto;
+.cover .page-inner{ padding:0; background-image:none }
+.cover .frame{ position:absolute; inset:0 }
+.cv{
+  position:absolute; inset:0;
+  font-size:calc(var(--book-w) * .01);
+  color:#5a2a17; text-align:center;
 }
-/* 上下の陰影で厚みを出す（6番の色味より） */
-.cover .page-inner::after{
-  content:""; position:absolute; inset:0; pointer-events:none;
+/* 紙の質感：画像を使わず、SVG のノイズ（数百バイト）＋ぼかしで表現 */
+.cv-paper{
+  position:absolute; inset:0; pointer-events:none;
   background:
-    radial-gradient(ellipse 60% 45% at 50% 0%, rgba(25,10,5,.16), transparent 75%),
-    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(25,10,5,.18), transparent 75%);
+    radial-gradient(ellipse at 50% 45%, rgba(255,240,225,.18), transparent 70%),
+    radial-gradient(ellipse at center, transparent 62%, rgba(120,70,40,.16) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='a'><feTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .5 -.12'/></filter><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .9 -.35'/></filter><rect width='100%' height='100%' filter='url(%23a)'/><rect width='100%' height='100%' filter='url(%23b)'/></svg>");
 }
-.cover .page-inner{ padding:32px 20px }   /* 上下左右を対称にして中央を正確に */
-.cover .frame{
-  position:relative; z-index:1;
-  width:100%;
-  border:none; padding:0;              /* 枠・二重額縁は廃止 */
-  text-align:center;
+/* 細い二重の枠線 */
+.cv-frame{
+  position:absolute; top:3.3em; right:3.4em; bottom:3.6em; left:4.6em;
+  border:1px solid rgba(90,42,23,.55);
 }
-/* 文字の大きさを本の幅に比例させる（スマホで改行して崩れるのを防ぐ）
-   340px の本で従来と同じ 21px／9px になる比率です */
-.cover h2{
-  font-size:max(15px, calc(var(--book-w) * .062));
-  letter-spacing:.22em; line-height:1.6;
-  white-space:nowrap;
-  padding-left:.22em;                  /* 文字間隔は最後の文字の後ろにも付くため、その分を左に足して中央をそろえる */
-  margin:0;
-  color:#EFDFCE;
+.cv-frame::after{
+  content:""; position:absolute; inset:.95em;
+  border:1px solid rgba(90,42,23,.45);
 }
-.cover small{
-  display:block; font-family:'Zen Kaku Gothic New',sans-serif;
-  font-size:max(8px, calc(var(--book-w) * .0265));
-  letter-spacing:.3em; margin-top:18px; color:#C6A288;
-  white-space:nowrap;
-  padding-left:.3em;                   /* 同上 */
+/* 背表紙の縦線（表紙は左、裏表紙は右） */
+.cv-spine{
+  position:absolute; top:0; bottom:0; left:2.1em; width:.75em;
+  border-left:1px solid rgba(90,42,23,.40);
+  border-right:1px solid rgba(90,42,23,.30);
+  background:linear-gradient(90deg, rgba(255,236,220,.28), rgba(255,236,220,0));
 }
+.cv-back .cv-frame{ left:3.4em; right:4.6em }
+.cv-back .cv-spine{ left:auto; right:2.1em }
+/* 綴じ側のわずかな陰 */
+.cv::before{
+  content:""; position:absolute; top:0; bottom:0; left:0; width:2em;
+  background:linear-gradient(90deg, rgba(70,35,18,.18), rgba(70,35,18,0));
+}
+.cv-back::before{ left:auto; right:0; background:linear-gradient(270deg, rgba(70,35,18,.18), rgba(70,35,18,0)) }
+/* コーヒー豆の線画（文字と同じ茶色の単色）。WebP に対応していない環境では PNG を表示 */
+.cv-illus{
+  position:absolute; top:19%; left:51%; transform:translateX(-50%);
+  width:31em; height:21.4em;
+  background:url("../Image/cover-illust.png?v=14") center / contain no-repeat;
+  background-image:image-set(url("../Image/cover-illust.webp?v=14") type("image/webp"), url("../Image/cover-illust.png?v=14") type("image/png"));
+}
+.cv-title{ position:absolute; top:39.5%; left:51%; transform:translateX(-50%); width:84%; white-space:nowrap }
+.cv-title-main{
+  font-family:'Cormorant Garamond','Shippori Mincho',serif; font-weight:500;
+  font-variant:small-caps; font-size:11em; line-height:1; letter-spacing:.01em;
+}
+.cv-title-sub{
+  font-family:'Cormorant Garamond','Shippori Mincho',serif; font-weight:500;
+  font-size:5.4em; line-height:1; letter-spacing:.42em; padding-left:.42em; margin-top:.62em;
+}
+.cv-rule{
+  position:absolute; top:56.4%; left:51%; transform:translateX(-50%);
+  width:30em; height:1em; display:flex; align-items:center; gap:2.4em;
+}
+.cv-rule::before, .cv-rule::after{ content:""; flex:1; height:1px; background:rgba(90,42,23,.6) }
+.cv-rule i{ width:.95em; height:.95em; border-radius:50%; background:rgba(90,42,23,.75) }
+.cv-shop{
+  position:absolute; top:60.8%; left:51%; transform:translateX(-50%); white-space:nowrap;
+  font-family:'Cormorant Garamond','Shippori Mincho',serif; font-weight:600;
+  font-size:max(11px, 3.4em); letter-spacing:.06em;          /* 小さい画面でも 11px 未満にしない */
+}
+.cv-back .cv-shop{ left:49% }
 .eyebrow{
   font-family:'Zen Kaku Gothic New',sans-serif;
   font-size:10px; letter-spacing:.3em; color:#1a1a1a;
@@ -184,10 +210,49 @@
 }
 .menu-list a.toc-link .yen{font-size:13px; opacity:1}
 .menu-list .yen{font-size:11px; color:#1a1a1a; opacity:.8; letter-spacing:.08em}
-.folio{
-  position:absolute; bottom:14px; left:0; right:0;
-  text-align:center; font-size:10px; letter-spacing:.3em; opacity:.5;
+/* Ver14：本の中のページ番号（— 1 — など）は廃止。ページ数はボタンの間の表示だけにする */
+
+/* Ver14：グラムと金額は右そろえ。100g と 50g を2行にして、桁の位置をそろえる */
+.menu-list .prices{
+  align-self:flex-end;
+  display:grid; grid-template-columns:auto auto; column-gap:1em; row-gap:1px;
+  justify-items:end;
+  font-size:12px; letter-spacing:.06em; line-height:1.45; opacity:.85;
+  font-variant-numeric:tabular-nums;
 }
+
+/* Ver14：表紙・裏表紙をパタンと開く／閉じるときに一時的に重ねる「板」 */
+.close-leaf{
+  position:absolute; top:0; left:0;               /* スマホ：本の位置に重ねる */
+  width:var(--book-w); height:var(--book-h);
+  transform-origin:0 50%; transform-style:preserve-3d;
+  z-index:5; pointer-events:none; will-change:transform;
+}
+@media (min-width:900px){
+  .close-leaf{ left:var(--book-w) }                /* PC：見開きの右半分に重ねる */
+}
+.close-leaf .leaf-face{
+  position:absolute; inset:0; overflow:hidden;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+}
+.close-leaf .leaf-back{ transform:rotateY(180deg) }
+.close-leaf .page{ position:absolute; inset:0; width:100%; height:100% }
+/* 表紙の内側（左ページの空白ページと同じ見た目） */
+.close-leaf .leaf-blank{
+  background:#eadfc8;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120,90,40,.03) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(120,90,40,.18) 100%);
+  box-shadow:inset -14px 0 22px -14px rgba(26,26,26,.45);
+}
+.close-leaf .leaf-shade{
+  position:absolute; inset:0; pointer-events:none; opacity:0;
+  background:linear-gradient(90deg, rgba(20,10,5,.55), rgba(20,10,5,.15));
+}
+/* スマホで右端を軸にするとき（裏表紙が背表紙側から倒れる） */
+.close-leaf.hinge-right{ transform-origin:100% 50% }
+.close-leaf.hinge-right .leaf-shade{ background:linear-gradient(270deg, rgba(20,10,5,.55), rgba(20,10,5,.15)) }
+.close-leaf .leaf-back .leaf-shade{ background:linear-gradient(270deg, rgba(20,10,5,.55), rgba(20,10,5,.15)) }
 .book-controls{margin-top:26px; display:flex; align-items:center; gap:18px}
 .book-controls button{
   font-family:'Shippori Mincho',serif;

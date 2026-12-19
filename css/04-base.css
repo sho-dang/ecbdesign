@@ -17,6 +17,11 @@
   font-family:'Shippori Mincho',serif;
   font-size:16px; letter-spacing:.14em;
 }
+/* 店名（文字ロゴ）を「Encounter／Coffee Beans」の2行で表示（Ver14）
+   2行に分ける処理は base-paste.html のヘッダー直後の小さなスクリプトです。
+   ロゴ画像を登録したときや店名を変えたときは、何もせず元の表示のままになります。 */
+.base-logo .logoText{ display:inline-block; line-height:1.35 }
+.base-logo .ecb-logo-line{ display:block; white-space:nowrap }
 .base-menu{display:flex; align-items:center; gap:12px}
 .base-menu img{max-height:26px; width:auto}
 
