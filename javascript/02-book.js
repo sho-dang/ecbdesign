@@ -1,6 +1,6 @@
 /* Encounter Coffee Beans — 本のめくり制御・サイドメニュー開閉 */
 window.addEventListener("load", function(){
-  fitStage();
+  if (typeof fitTopFrame === "function") fitTopFrame();   // 01-top-scale.js（トップ演出の拡縮）
 
   /* ── 本のサイズを画面に合わせて決める ──
      PC：見開き（2ページ分）の幅を「サイドメニューを除いた幅 − 左右余白」と 800px の小さい方に収める。
