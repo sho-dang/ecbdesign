@@ -1,4 +1,4 @@
-/* Encounter Coffee Beans — 本のめくり制御・サイドメニュー開閉 */
+/* Encounter Coffee Beans — 本のめくり制御・サイドメニュー開閉（Ver14：表紙・裏表紙をパタンと開く／閉じる動きを追加） */
 window.addEventListener("load", function(){
   if (typeof fitTopFrame === "function") fitTopFrame();   // 01-top-scale.js（トップ演出の拡縮）
 
@@ -39,6 +39,9 @@ window.addEventListener("load", function(){
     try{
       const FLIP_MS  = 600;   // めくりの時間
       const SLIDE_MS = 480;   // 本が横に移動する時間
+      const FLOP_MS  = 720;   // Ver14：表紙・裏表紙をパタンと開く／閉じる時間（PC）
+      const SP_UP_MS = 300, SP_DOWN_MS = 440;   // Ver14：スマホで裏表紙をパタンと閉じる時間（持ち上げる／倒れる）
+      const PC_RISE_MS = 380;                   // Ver14：PCで裏表紙が持ち上がって開く時間（そのあと右へスライド）
 
       const prevBtn = document.getElementById("prev");
       const nextBtn = document.getElementById("next");
@@ -101,12 +104,11 @@ window.addEventListener("load", function(){
       }
 
       /* ── 本の位置（PCのみ効く。スマホでは CSS 側で無視される） ──
-         center … 表紙（中央）
+         center … 表紙・裏表紙（閉じた本を中央に置く）
          right  … 開いた状態の右ページ（左に空白ページ）
-         left   … 裏表紙（左半分の位置のまま止める） */
+         Ver14：裏表紙も表紙と同じく中央に置く（以前は左半分の位置で止めていた） */
       function posFor(idx){
-        if (idx <= 0) return "center";
-        if (idx >= LAST) return "left";
+        if (idx <= 0 || idx >= LAST) return "center";
         return "right";
       }
       function setPos(pos, dur){
@@ -150,6 +152,187 @@ window.addEventListener("load", function(){
         bookWrap.classList.toggle("is-moving", b);
       }
 
+      /* ── Ver14：表紙・裏表紙をパタンと開く／閉じる（PCの見開きのみ） ──
+         表裏2面の「板」を一時的に重ね、綴じ目（見開きの中央）を軸に 180 度回転させます。
+           表紙　：表＝表紙、裏＝表紙の内側（左ページの空白ページと同じ見た目）
+           裏表紙：表＝最後のページ、裏＝裏表紙
+         回転が終わったら、めくりライブラリ側のページを切り替えて板を外します。 */
+      function pageClone(i){
+        const tmp = document.createElement("div");
+        tmp.innerHTML = PAGES_HTML;
+        const p = tmp.querySelectorAll(".page")[i];
+        p.removeAttribute("style");
+        return p;
+      }
+      /* 白紙のページ（表紙の内側＝見開きの左ページと同じ見た目） */
+      function blankPage(){
+        const b = document.createElement("div");
+        b.className = "page leaf-blank";
+        return b;
+      }
+      function makeLeaf(frontIdx, backIdx){
+        const leaf = document.createElement("div");
+        leaf.className = "close-leaf";
+        leaf.setAttribute("aria-hidden", "true");
+        [["leaf-front", frontIdx], ["leaf-back", backIdx]].forEach(([cls, i]) => {
+          const face = document.createElement("div");
+          face.className = "leaf-face " + cls;
+          if (i === "blank"){
+            face.appendChild(blankPage());
+          } else {
+            face.appendChild(pageClone(i));
+          }
+          const shade = document.createElement("div");
+          shade.className = "leaf-shade";
+          face.appendChild(shade);
+          leaf.appendChild(face);
+        });
+        return leaf;
+      }
+      const rot = (deg) => ({ transform: "perspective(2200px) rotateY(" + deg + "deg)" });
+      /* 最後に少しだけ跳ね返って止まる（パタン） */
+      const FLOP_CLOSE = [
+        Object.assign(rot(0),    { easing: "cubic-bezier(.5,0,.92,.55)" }),
+        Object.assign(rot(-180), { offset: .84, easing: "ease-out" }),
+        Object.assign(rot(-175), { offset: .92, easing: "ease-in" }),
+        rot(-180)
+      ];
+      const FLOP_OPEN = [
+        Object.assign(rot(-180), { easing: "cubic-bezier(.5,0,.92,.55)" }),
+        Object.assign(rot(0),    { offset: .84, easing: "ease-out" }),
+        Object.assign(rot(-5),   { offset: .92, easing: "ease-in" }),
+        rot(0)
+      ];
+      function shadeAnim(leaf, closing){
+        const f = leaf.querySelector(".leaf-front .leaf-shade");
+        const b = leaf.querySelector(".leaf-back .leaf-shade");
+        const opt = { duration: FLOP_MS, fill: "forwards" };
+        if (closing){
+          f.animate([{opacity:0},{opacity:.35, offset:.45},{opacity:.35}], opt);
+          b.animate([{opacity:.35},{opacity:.35, offset:.5},{opacity:0, offset:.84},{opacity:0}], opt);
+        } else {
+          b.animate([{opacity:0},{opacity:.35, offset:.45},{opacity:.35}], opt);
+          f.animate([{opacity:.35},{opacity:.35, offset:.5},{opacity:0, offset:.84},{opacity:0}], opt);
+        }
+      }
+      const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      function placeBook(pos, blank){
+        bookWrap.classList.add("no-anim");
+        setPos(pos, 0);
+        setBlank(blank);
+        void bookWrap.offsetWidth;
+        bookWrap.classList.remove("no-anim");
+      }
+      function showPage(i){
+        try{ pageFlip.turnToPage(i); }catch(e){}
+        document.getElementById("current").textContent = i + 1;
+        updateNav(i);
+      }
+      /* ── Ver14：スマホの裏表紙（1ページずつの表示） ──
+         左右に見開きの場所がないため、2段階で閉じます。
+           ① 最後のページが、綴じ側（左端）を軸に手前へ持ち上がる
+           ② 真横まで立ったところで、裏表紙が背表紙側（右端）を軸に、右から左へパタンと倒れてくる
+         （PCで裏表紙が左側へ倒れて閉じるのと同じ向き）。
+         戻るときは、裏表紙が右端を軸に持ち上がって開き、その下に最初から最後のページが見えています（liftBackCover）。 */
+      function makeSingle(idx, hingeRight){
+        const leaf = document.createElement("div");
+        leaf.className = "close-leaf" + (hingeRight ? " hinge-right" : "");
+        leaf.setAttribute("aria-hidden", "true");
+        const face = document.createElement("div");
+        face.className = "leaf-face leaf-front";
+        face.appendChild(pageClone(idx));
+        const shade = document.createElement("div");
+        shade.className = "leaf-shade";
+        face.appendChild(shade);
+        leaf.appendChild(face);
+        return leaf;
+      }
+      /* Ver14：裏表紙から戻る（スマホ・PC共通）
+         裏表紙が背表紙側（右端）を軸に持ち上がって開き、その下には最初から最後のページが見えている。
+         本物の本は板の下で先に最後のページへ切り替えておき、板（裏表紙）だけを動かします。 */
+      async function liftBackCover(ms){
+        const el = document.getElementById("book");
+        const up = makeSingle(LAST, true);
+        up.style.left = (el.getBoundingClientRect().left - bookWrap.getBoundingClientRect().left) + "px";   // 本のいまの位置に重ねる
+        bookWrap.appendChild(up);
+        await nextFrame();
+        showPage(LAST - 1);                            // 板の下で、最後のページに切り替えておく
+        await nextFrame();
+        up.querySelector(".leaf-shade").animate([{opacity:0},{opacity:.4}], { duration: ms, fill: "forwards", easing: "ease-in" });
+        await up.animate(spUp(1), { duration: ms, fill: "forwards" }).finished;
+        up.remove();
+      }
+      /* sign：-1 は左端が軸（右側が手前に上がる）、+1 は右端が軸（左側が手前に上がる） */
+      const spUp = (sign) => [ Object.assign(rot(0), { easing: "cubic-bezier(.45,0,.9,.6)" }), rot(90 * sign) ];
+      const spDown = (sign) => [
+        Object.assign(rot(90 * sign), { easing: "cubic-bezier(.5,0,.92,.55)" }),
+        Object.assign(rot(0),         { offset: .8, easing: "ease-out" }),
+        Object.assign(rot(6 * sign),  { offset: .9, easing: "ease-in" }),
+        rot(0)
+      ];
+      async function spFlop(fromIdx, toIdx){
+        const closing = toIdx > fromIdx;                // 裏表紙へ進むとき
+        const upSign = closing ? -1 : 1;                // 閉じる：最後のページは左端が軸／戻る：裏表紙は右端が軸
+        const downSign = closing ? 1 : -1;              // 閉じる：裏表紙は右端が軸／戻る：最後のページは左端が軸
+        const el = document.getElementById("book");
+        const up = makeSingle(fromIdx, upSign === 1);
+        bookWrap.appendChild(up);
+        await nextFrame();
+        el.style.visibility = "hidden";
+        up.querySelector(".leaf-shade").animate([{opacity:0},{opacity:.4}], { duration: SP_UP_MS, fill: "forwards", easing: "ease-in" });
+        await up.animate(spUp(upSign), { duration: SP_UP_MS, fill: "forwards" }).finished;
+        const down = makeSingle(toIdx, downSign === 1);
+        down.style.transform = rot(90 * downSign).transform;   // 真横に立った状態から倒す
+        bookWrap.appendChild(down);
+        up.remove();
+        down.querySelector(".leaf-shade").animate([{opacity:.4},{opacity:0, offset:.8},{opacity:0}], { duration: SP_DOWN_MS, fill: "forwards" });
+        await down.animate(spDown(downSign), { duration: SP_DOWN_MS, fill: "forwards" }).finished;
+        showPage(toIdx);
+        el.style.visibility = "";
+        await nextFrame();
+        down.remove();
+      }
+
+      /* 表紙を開く：右半分の表紙が、パタンと左へ倒れて見開きになる（下には目次のページ） */
+      async function openCover(){
+        const leaf = makeLeaf(0, "blank");
+        bookWrap.appendChild(leaf);
+        await nextFrame();
+        showPage(1);                                  // 板の下で、目次のページに切り替えておく
+        shadeAnim(leaf, true);
+        await leaf.animate(FLOP_CLOSE, { duration: FLOP_MS, fill: "forwards" }).finished;
+        placeBook("right", true);                     // 板が落ちた位置に左ページ（空白ページ）を出す
+        await nextFrame();
+        leaf.remove();
+      }
+      /* 表紙へ戻る：左ページ（表紙の内側）が、パタンと右へ倒れて表紙になる */
+      async function closeCover(){
+        const leaf = makeLeaf(0, "blank");
+        leaf.style.transform = rot(-180).transform;
+        bookWrap.appendChild(leaf);
+        await nextFrame();
+        placeBook("right", false);                    // 板が持ち上がった後の左半分には何も残らない
+        shadeAnim(leaf, false);
+        await leaf.animate(FLOP_OPEN, { duration: FLOP_MS, fill: "forwards" }).finished;
+        showPage(0);
+        await nextFrame();
+        leaf.remove();
+      }
+      /* 裏表紙へ：右ページが裏表紙ごと、パタンと左へ倒れて閉じる */
+      async function flopClose(){
+        const el = document.getElementById("book");
+        const leaf = makeLeaf(LAST - 1, LAST);
+        bookWrap.appendChild(leaf);
+        el.style.visibility = "hidden";               // 右ページは板ごと閉じるので、下には何も残らない
+        shadeAnim(leaf, true);
+        await leaf.animate(FLOP_CLOSE, { duration: FLOP_MS, fill: "forwards" }).finished;
+        showPage(LAST);
+        placeBook("left", false);                     // 板が落ちた位置（左半分）に本物の裏表紙を置く
+        el.style.visibility = "";
+        await nextFrame();
+        leaf.remove();
+      }
+      /* 裏表紙から戻る：左半分の裏表紙が、パタンと右へ倒れて最後のページになる */
       /* ── 指定ページへ移動（ボタン・タップ・目次リンク共通） ── */
       async function goTo(target){
         if (busy || !pageFlip) return;
@@ -163,30 +346,51 @@ window.addEventListener("load", function(){
         setBusy(true);
         try{
           if (!isPC()){
-            /* スマホ：その場でめくるだけ */
-            await doFlip(step);
+            /* スマホ：その場でめくる。裏表紙へ進む・戻るときだけ、パタンと閉じる／開く（Ver14） */
+            if (forward && target >= LAST){
+              if (from < LAST - 1) await doFlip(() => flipToRaw(LAST - 1));
+              await spFlop(LAST - 1, LAST);
+            } else if (!forward && from >= LAST){
+              await liftBackCover(SP_UP_MS);            // 裏表紙が持ち上がって開く（下は最初から最後のページ）
+              if (target < LAST - 1) await doFlip(() => flipToRaw(target));
+            } else {
+              await doFlip(step);
+            }
           } else if (forward && from === 0){
-            /* 表紙を開く：中央 → 右へ移動してから見開きを開く */
+            /* 表紙を開く（Ver14）：中央 → 右へ移動してから、表紙をパタンと左へ開く */
             setPos("right");
             await wait(SLIDE_MS);
-            setBlank(true);
-            if (target >= LAST){ setPos("left", FLIP_MS); setBlank(false); }
-            await doFlip(step);
+            await openCover();
+            if (target >= LAST){
+              if (LAST - 1 > 1) await doFlip(() => flipToRaw(LAST - 1));
+              await flopClose(); setPos("center"); await wait(SLIDE_MS);
+            } else if (target > 1){
+              await doFlip(() => flipToRaw(target));
+            }
           } else if (forward && target >= LAST){
-            /* 最終ページへ：めくりながら左へ移動し、そのまま左の位置で止める */
-            setPos("left", FLIP_MS);
-            setBlank(false);
-            await doFlip(step);
+            /* 裏表紙へ（Ver14）：表紙を開くときの逆。
+               右ページを裏表紙ごとパタンと左へ閉じ、閉じた本を中央へ戻す */
+            if (from < LAST - 1) await doFlip(() => flipToRaw(LAST - 1));
+            await flopClose();
+            setPos("center");
+            await wait(SLIDE_MS);
           } else if (!forward && from >= LAST){
-            /* 裏表紙から戻る：左の位置から、めくりながら右へ戻る */
-            setPos("right", FLIP_MS);
+            /* 裏表紙から戻る（Ver14）：中央のまま裏表紙が持ち上がって開き（下は最初から最後のページ）、
+               そのあと右へスライドして見開きに戻す */
+            await liftBackCover(PC_RISE_MS);
             setBlank(true);
-            await doFlip(step);
-            if (target <= 0){ setBlank(false); setPos("center"); await wait(SLIDE_MS); }
+            setPos("right");
+            await wait(SLIDE_MS);
+            if (target <= 0){
+              if (LAST - 1 > 1) await doFlip(() => flipToRaw(1));
+              await closeCover(); setPos("center"); await wait(SLIDE_MS);
+            } else if (target < LAST - 1){
+              await doFlip(() => flipToRaw(target));
+            }
           } else if (!forward && target <= 0){
-            /* 表紙へ戻る：表紙を閉じてから中央へ */
-            setBlank(false);
-            await doFlip(step);
+            /* 表紙へ戻る（Ver14）：表紙をパタンと右へ閉じてから中央へ（開くときの逆） */
+            if (from > 1) await doFlip(() => flipToRaw(1));
+            await closeCover();
             setPos("center");
             await wait(SLIDE_MS);
           } else {
