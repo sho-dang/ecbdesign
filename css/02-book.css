@@ -234,6 +234,6 @@
 footer{
   padding:36px; text-align:center;
   font-family:'Zen Kaku Gothic New',sans-serif;
-  font-size:10px; letter-spacing:.3em; opacity:.4;
+  font-size:12px; letter-spacing:.2em; opacity:.75;   /* Ver11：10px・薄さ.4 → 12px・.75（読みやすく） */
 }
 

@@ -66,8 +66,8 @@
 
 /* ===== PC（900px以上）：左に常時表示サイドバー ===== */
 @media (min-width:900px){
-  .stage-wrap{padding-left:0; display:flex; justify-content:center}  /* PCは中央寄せ */
-  .stage{transform-origin:top center}
+  .top-frame-wrap{padding-left:0; display:flex; justify-content:center}  /* PCは中央寄せ */
+  .top-frame{transform-origin:top center}
   .menu-toggle{display:none}                 /* 開閉ボタン不要 */
   .overlay{display:none}
   .side-menu{
@@ -80,11 +80,18 @@
 .side-menu nav a{
   display:block;
   color:#1a1a1a; text-decoration:none;
-  font-size:15px; letter-spacing:.25em;
+  font-size:14px; letter-spacing:.16em;   /* Ver11：15px・.25em → 14px・.16em（不自然な改行を防ぐ） */
+  line-height:1.6;
   padding:16px 4px;
   border-bottom:1px solid rgba(26,26,26,.55);
   cursor:pointer;
+  text-wrap:balance;                      /* 万一折り返すときは、行の長さをそろえる（「〜ポリシ／ー」のような1文字だけの行を防ぐ） */
 }
+/* 日本語の長い項目は文字間隔を控えめに（「特定商取引法に基づく表記」をPCのサイドバーで1行に収める） */
+.side-menu nav a[href*="item-list"],
+.side-menu nav a[href*="inquiry"],
+.side-menu nav a[href*="privacy"],
+.side-menu nav a[href*="law"]{ letter-spacing:.05em }
 @media (hover:hover){ .side-menu nav a:hover{color:#1a1a1a; opacity:.55} }
 .side-menu a, .side-menu a:visited, .side-menu a:active{color:#1a1a1a}
 .overlay{
@@ -99,7 +106,7 @@
    アクセシビリティ
 ============================================================ */
 @media (prefers-reduced-motion: reduce){
-  .hero-bg,.art-card img,.spark{animation:none; opacity:1}
+  .top-bg,.art-card img,.spark{animation:none; opacity:1}
   .line span{animation:none; clip-path:none}
   .bean{animation:none; opacity:1; transform:translate(504px,168px) rotate(47deg)}
   .bean svg{animation:none}

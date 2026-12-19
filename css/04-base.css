@@ -35,22 +35,48 @@
   .base-header{padding-left:24px}
 }
 
-/* ===== 各ページのコンテンツ（お問い合わせ・特商法など） ===== */
+/* ===== 各ページのコンテンツ（プライバシーポリシー・特商法など） ===== */
 .base-page-contents{
   width:min(760px, 92%);
   margin:0 auto;
   padding:70px 0 90px;
   font-family:'Zen Kaku Gothic New',sans-serif;
-  font-size:13px; line-height:2.1; color:#1a1a1a;
+  font-size:15px; line-height:1.9; color:#1a1a1a;   /* Ver11：13px・行間2.1 → 15px・行間1.9（ABOUTとそろえる） */
+  overflow-wrap:anywhere;                            /* 長いURLが枠からはみ出さないよう折り返す */
 }
 .base-page-contents:empty{display:none}   /* 該当ページ以外では非表示 */
 .base-page-contents h1,
 .base-page-contents h2,
 .base-page-contents h3{
   font-family:'Shippori Mincho',serif;
-  letter-spacing:.16em; margin:0 0 18px;
+  letter-spacing:.16em; line-height:1.5; margin:0 0 18px;
 }
+.base-page-contents h2{ font-size:22px; margin-bottom:28px }   /* ページ名（プライバシーポリシー・特定商取引法に基づく表記） */
 .base-page-contents a{color:#1a1a1a}
+
+/* プライバシーポリシー：13項目の見出し（BASEが dt で出力）を大きく太く */
+.base-page-contents dt{
+  font-family:'Shippori Mincho',serif;
+  font-size:17px; font-weight:700; letter-spacing:.08em; line-height:1.6;
+  margin:36px 0 10px;
+  padding-bottom:6px;
+  border-bottom:1px solid rgba(26,26,26,.2);
+}
+.base-page-contents dd{ margin:0 }
+.base-page-contents .privacy_intro{ margin-bottom:8px }
+/* 箇条書き：黒丸が本文の左外にはみ出さないよう、左に余白を取る */
+.base-page-contents ul,
+.base-page-contents ol{ padding-left:1.4em; margin:8px 0 }
+.base-page-contents li{ margin:4px 0 }
+
+/* 特定商取引法に基づく表記：見出し（h3）と本文の間を詰め、項目どうしの間を空ける */
+.base-page-contents h3{
+  font-size:17px; letter-spacing:.1em;
+  margin:32px 0 6px;
+}
+.base-page-contents h2 + h3{ margin-top:0 }
+.base-page-contents .law_attention{ margin-top:4px }
+.base-page-contents .bnplTerm{ margin-top:10px }
 .base-page-contents table{width:100%; border-collapse:collapse}
 .base-page-contents th,
 .base-page-contents td{
