@@ -4,6 +4,20 @@
 
 /* ===== セクション見出し（Ver13：日本語の主見出しの下に、一覧までの余白を取る） ===== */
 #item-list .section-title{ margin-bottom:40px }
+/* Ver15：見出しの下の1行（価格・送料・発送）。PC は「／」区切りの1行、スマホは3行に分けて表示 */
+#item-list .section-title:has(+ .ecb-items-note){ margin-bottom:14px }
+.ecb-items-note{
+  margin:0 0 34px; width:min(800px, 92%);
+  font-family:'Zen Kaku Gothic New',sans-serif;
+  font-size:12px; letter-spacing:.06em; line-height:1.9;
+  color:var(--ink); text-align:center;
+}
+.ecb-items-note span{ display:inline-block }
+.ecb-items-note span + span::before{ content:"／"; margin:0 .35em }
+@media (max-width:599px){
+  .ecb-items-note span{ display:block }
+  .ecb-items-note span + span::before{ content:none }
+}
 
 /* ===== 商品一覧（Ver9：1列のリスト表示） =====
    1行に「画像｜商品名｜金額」を並べ、行の間を罫線で区切ります（本の目次のような見た目）。
@@ -148,8 +162,10 @@
 /* 商品が無いとき */
 .ecb-empty{
   font-family:'Zen Kaku Gothic New',sans-serif;
-  font-size:12px; letter-spacing:.1em; opacity:.6;
-  padding:40px 0;
+  font-size:13px; letter-spacing:.08em; line-height:1.9;
+  color:var(--ink);                   /* Ver15：薄すぎたので濃く（以前は opacity:.6） */
+  text-align:center;                  /* Ver15：2行になったので中央そろえ */
+  padding:24px 0 40px;
 }
 
 /* ===== 商品詳細ページ ===== */

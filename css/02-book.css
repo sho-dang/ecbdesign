@@ -262,10 +262,17 @@
   padding:8px 22px 6px; cursor:pointer;
   transition:background .25s, color .25s;
   display:flex; flex-direction:column; align-items:center; gap:2px;
+  white-space:nowrap;                 /* Ver15：「前のペー／ジ」と途中で改行させない */
   touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;
 }
 .book-controls button:disabled{opacity:.35; cursor:default; pointer-events:none}
+/* Ver15：狭い画面（390px 未満）では、ボタンの左右の余白・字間とボタンの間隔を少し詰めて1行に収める */
+@media (max-width:389px){
+  .book-controls{ gap:10px }
+  .book-controls button{ padding:8px 12px 6px; letter-spacing:.12em }
+  .page-indicator{ min-width:44px; letter-spacing:.12em }
+}
 .tap-zone:disabled{cursor:default; pointer-events:none}
 .btn-arrow{font-size:15px; line-height:1}
 @media (hover:hover){
@@ -276,10 +283,13 @@
   font-family:'Zen Kaku Gothic New',sans-serif;
   font-size:11px; letter-spacing:.2em; opacity:.7; min-width:64px; text-align:center;
 }
+/* 本の下の欄：Ver15 で操作説明を削除。ふだんは空で表示しない。
+   本のライブラリが読み込めなかったときだけ、02-book.js がここにエラー文を入れて表示する */
 .hint{
   margin-top:12px; font-family:'Zen Kaku Gothic New',sans-serif;
-  font-size:10px; letter-spacing:.12em; opacity:.45;
+  font-size:12px; letter-spacing:.08em; color:var(--enji);
 }
+.hint:empty{ display:none }
 
 /* ============================================================
    ③ お知らせ（Ver12：トップ演出と本のメニューの間）
