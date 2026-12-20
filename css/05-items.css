@@ -270,6 +270,33 @@
   font-size:13px; line-height:2.1; letter-spacing:.04em;
 }
 .ecb-detail__text a{ color:#8b3a2f }
+/* ===== Ver16：商品ページの説明文 — 「項目：値」が並ぶ段落を2列の表にする ===== */
+.ecb-detail__text p{ margin:0 0 18px }
+.ecb-detail__text p:last-child{ margin-bottom:0 }
+.ecb-spec{
+  width:100%; border-collapse:collapse;
+  margin:6px 0 22px;
+  font-size:13px; line-height:1.75; letter-spacing:.04em;
+  border-top:1px solid rgba(26,26,26,.45);
+}
+.ecb-spec th,
+.ecb-spec td{
+  padding:10px 12px;
+  border-bottom:1px solid rgba(26,26,26,.18);
+  text-align:left; vertical-align:top;
+}
+.ecb-spec th{
+  width:6.4em; white-space:nowrap;
+  font-family:'Shippori Mincho',serif; font-weight:700; letter-spacing:.12em;
+  background:#f6f0e3;
+}
+.ecb-spec tr:last-child th,
+.ecb-spec tr:last-child td{ border-bottom-color:rgba(26,26,26,.45) }
+@media (max-width:599px){
+  .ecb-spec{ font-size:12.5px }
+  .ecb-spec th, .ecb-spec td{ padding:9px 10px }
+  .ecb-spec th{ width:5.6em; letter-spacing:.06em }
+}
 
 .ecb-detail__report{
   margin-top:26px;
