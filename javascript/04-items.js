@@ -1,4 +1,4 @@
-/* Encounter Coffee Beans — 商品リストと商品ページの補助（Ver12・04-items.js／Ver13 で表記を日本語に）
+/* Encounter Coffee Beans — 商品リストと商品ページの補助（Ver12・04-items.js／Ver13 で表記を日本語に／Ver16 で説明文の表）
 
    ・トップの商品一覧
        商品名に「100g」「50g」が入っている同じ銘柄の商品を1行にまとめ、
@@ -8,6 +8,9 @@
        該当する行が無いとき（商品が非公開・未登録など）は、これまでどおり商品一覧の見出しへ移動します。
    ・商品ページ
        同じ銘柄の別の内容量（100g／50g）が公開されていれば、価格つきの切り替えボタンを出します。
+   ・商品ページの説明文（Ver16）
+       空行で区切られた段落のうち、すべての行が「項目：値」の段落（3行以上）だけを2列の表にします。
+       BASE の商品説明は文字のまま登録し、表への変換はこのファイルが行います。
    ・価格の表記（Ver13）
        BASE が出力する「¥1,150」を、商品一覧・商品ページでは「1,150円」と表示します。
        （カート・送料案内・決済画面は BASE の表示のため「¥」のままです）
@@ -206,10 +209,36 @@
       .catch(function(){ /* 読み込めないときは何も出さない */ });
   }
 
+  /* ── 商品ページ：説明文の「項目：値」が3行以上続く段落を2列の表にする（Ver16） ──
+     BASE の商品説明は改行がそのまま出るので、空行で段落に分け、
+     すべての行が「項目：値」の段落だけを表にします。ほかの段落は文章のまま表示します。 */
+  function formatDetail(){
+    var box = document.querySelector(".ecb-detail__text");
+    if (!box || box.getAttribute("data-ecb-spec")) return;
+    var text = box.innerHTML.replace(/\r\n?/g, "\n").replace(/<br\s*\/?>[ \t]*\n?/gi, "\n");
+    var KV = /^([^：:<>]{1,8})[：:]\s*(.+)$/;
+    var out = [];
+    text.split(/\n[ \t\u3000]*\n/).forEach(function(block){
+      var lines = block.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+      if (!lines.length) return;
+      var rows = lines.map(function(l){ return l.match(KV); });
+      if (lines.length >= 3 && rows.every(Boolean)){
+        out.push('<table class="ecb-spec"><tbody>' + rows.map(function(m){
+          return '<tr><th scope="row">' + m[1].trim() + '</th><td>' + m[2].trim() + '</td></tr>';
+        }).join("") + '</tbody></table>');
+      } else {
+        out.push("<p>" + lines.join("<br>") + "</p>");
+      }
+    });
+    box.innerHTML = out.join("");
+    box.setAttribute("data-ecb-spec", "1");
+  }
+
   function init(){
     localizePrices();
     groupItemList();
     sizeSelector();
+    formatDetail();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
