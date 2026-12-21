@@ -1,4 +1,4 @@
-/* Encounter Coffee Beans — 本（コーヒー豆メニュー）・お知らせ欄・フッター（Ver14） */
+/* Encounter Coffee Beans — 本（コーヒー豆メニュー）・お知らせ欄・フッター（Ver14／Ver18 でお知らせの×を非表示） */
 /* ============================================================
    ② 本をめくるメニュー
 ============================================================ */
@@ -325,6 +325,12 @@
 .ecb-notice__body a{ color:inherit }
 /* 中身が空のときは欄ごと隠す */
 .ecb-notice:has(.ecb-notice__body:empty){ display:none }
+/* Ver18：BASE のお知らせバナーの「×」（閉じるボタン）は出さない。
+   この欄はページの中に置いているため閉じる必要がなく、押すと見出しだけの空の枠が残るため。
+   幅は残して見えなくするだけ（右側の矢印の欄と左右対称のまま、文章を中央に保つため）。押すこともできない。 */
+.ecb-notice .informationBannerClose{ visibility:hidden !important; pointer-events:none !important }
+/* Ver18：バナーが無い状態（以前に×を押した人など）は欄ごと隠す */
+.ecb-notice:not(:has(.informationBanner)){ display:none }
 /* お知らせの下の本のメニューは、上の余白を少し詰める */
 .ecb-notice + .section{ padding-top:64px }
 
