@@ -1,4 +1,4 @@
-/* Encounter Coffee Beans — 本（コーヒー豆メニュー）・お知らせ欄・フッター（Ver14／Ver18 でお知らせの×を非表示） */
+/* Encounter Coffee Beans — 本（コーヒー豆メニュー）・お知らせ欄・フッター（Ver14／Ver18 でお知らせの×を非表示／Ver19 で狭い画面の行間） */
 /* ============================================================
    ② 本をめくるメニュー
 ============================================================ */
@@ -210,6 +210,8 @@
 }
 .menu-list a.toc-link .yen{font-size:13px; opacity:1}
 .menu-list .yen{font-size:11px; color:#1a1a1a; opacity:.8; letter-spacing:.08em}
+/* Ver19：とても狭い画面（340px 未満）では、1ページに4銘柄入っても収まるよう、銘柄の行の上下の余白を少し詰める */
+@media (max-width:339px){ .menu-list a{ padding:9px 2px } .menu-list a.toc-link{ padding:14px 2px } }
 /* Ver14：本の中のページ番号（— 1 — など）は廃止。ページ数はボタンの間の表示だけにする */
 
 /* Ver14：グラムと金額は右そろえ。100g と 50g を2行にして、桁の位置をそろえる */
