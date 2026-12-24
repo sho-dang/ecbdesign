@@ -131,24 +131,8 @@ body{
   opacity:0;
   animation:trace var(--bean-dur) linear var(--bean-delay) forwards;
   /* 毎フレーム再計算される filter:drop-shadow はカクつきの原因になるため使わない */
-  will-change:transform, offset-distance;
+  will-change:transform, opacity;
   z-index:5;
-}
-/* 対応ブラウザではベジェ曲線の経路に沿ってなめらかに移動 */
-@supports (offset-path: path("M 0,0 C 1,1 2,2 3,3")){
-  .bean{
-    margin:0;
-    offset-path: path("M -460 230 C -330,175 -140,245 10,210 C 55,182 100,182 140,212 C 185,240 225,180 265,210 C 289,226 266,256 185,268 C 150,280 120,254 90,270 C 60,284 35,256 10,268 C -8,284 -8,310 10,326 C 55,300 95,352 135,328 C 150,318 155,334 160,326 C 240,300 330,230 400,175 C 445,132 488,151 504,168");
-    offset-rotate: auto;             /* 進行方向に自然に向きが追従 */
-    will-change: offset-distance;
-    animation: traceD var(--bean-dur) linear var(--bean-delay) forwards;
-  }
-}
-@keyframes traceD{
-  0%   {offset-distance:0%; opacity:0; animation-timing-function:ease-out}
-  8%   {opacity:1}
-  12%  {offset-distance:29.2%; animation-timing-function:linear}  /* 飛来はやや速め */
-  100% {offset-distance:100%; opacity:1}
 }
 .bean svg{
   display:block;
@@ -160,27 +144,110 @@ body{
   from{transform:translateY(-1px) rotate(2.5deg)}
   to  {transform:translateY( 1px) rotate(-2.5deg)}
 }
-/* 逆S字の行程：
-   1行目 左→右 / 2行目 右→左 / 3行目 左→右 → イラスト内の定位置へ */
+/* 逆S字の行程（Ver20.2）：1行目 左→右 / 2行目 右→左 / 3行目 左→右 → イラスト内の定位置へ
+   以前の offset-path（曲線の道に沿わせる方式）はスマホで動かないことがあるため、同じ道筋・同じ速さを
+   1%刻みの位置と向きに直して transform で動かす。元の道筋（変えるときはここから計算し直す）：
+   M -460 230 C -330,175 -140,245 10,210 C 55,182 100,182 140,212 C 185,240 225,180 265,210 C 289,226 266,256 185,268 C 150,280 120,254 90,270 C 60,284 35,256 10,268 C -8,284 -8,310 10,326 C 55,300 95,352 135,328 C 150,318 155,334 160,326 C 240,300 330,230 400,175 C 445,132 488,151 504,168 */
 @keyframes trace{
-  0%   {transform:translate(-460px,230px) rotate(-120deg); opacity:0;
-        animation-timing-function:ease-out}
-  12%  {transform:translate( 10px, 210px) rotate(-25deg); opacity:1;
-        animation-timing-function:ease-in-out}
-  18%  {transform:translate( 90px, 198px) rotate(-12deg); animation-timing-function:ease-in-out}
-  25%  {transform:translate(180px, 222px) rotate(-38deg); animation-timing-function:ease-in-out}
-  32%  {transform:translate(265px, 210px) rotate(-25deg); animation-timing-function:ease-in-out}
-  38%  {transform:translate(286px, 238px) rotate(0deg);   animation-timing-function:ease-in-out}
-  43%  {transform:translate(185px, 268px) rotate(-25deg); animation-timing-function:ease-in-out}
-  49%  {transform:translate(120px, 258px) rotate(-38deg); animation-timing-function:ease-in-out}
-  56%  {transform:translate( 10px, 268px) rotate(-25deg); animation-timing-function:ease-in-out}
-  60%  {transform:translate( -8px, 297px) rotate(-50deg); animation-timing-function:ease-in-out}
-  63%  {transform:translate( 10px, 326px) rotate(-25deg); animation-timing-function:ease-in-out}
-  69%  {transform:translate( 70px, 314px) rotate(-12deg); animation-timing-function:ease-in-out}
-  75%  {transform:translate(135px, 336px) rotate(-38deg); animation-timing-function:ease-in-out}
-  79%  {transform:translate(160px, 326px) rotate(-25deg); animation-timing-function:ease-in-out}
-  88%  {transform:translate(360px, 238px) rotate(-10deg); animation-timing-function:ease-in-out}
-  95%  {transform:translate(468px, 132px) rotate(20deg); animation-timing-function:ease-out}
-  100% {transform:translate(504px, 168px) rotate(47deg); opacity:1}
+  0%{opacity:0.00; transform:translate(-459.9px,230.0px) rotate(-22.9deg)}
+  1%{opacity:0.20; transform:translate(-396.7px,212.7px) rotate(-8.7deg)}
+  2%{opacity:0.38; transform:translate(-335.7px,208.1px) rotate(-0.8deg)}
+  3%{opacity:0.54; transform:translate(-278.3px,209.5px) rotate(3.0deg)}
+  4%{opacity:0.68; transform:translate(-224.8px,213.1px) rotate(4.4deg)}
+  5%{opacity:0.81; transform:translate(-175.1px,216.9px) rotate(4.0deg)}
+  6%{opacity:0.91; transform:translate(-129.3px,219.5px) rotate(2.3deg)}
+  7%{opacity:0.97; transform:translate(-88.0px,220.3px) rotate(-0.4deg)}
+  8%{opacity:1; transform:translate(-51.7px,218.9px) rotate(-4.0deg)}
+  9%{transform:translate(-21.4px,215.8px) rotate(-8.0deg)}
+  10%{transform:translate(2.1px,211.7px) rotate(-11.7deg)}
+  11%{transform:translate(16.6px,206.1px) rotate(-29.3deg)}
+  12%{transform:translate(21.8px,203.3px) rotate(-27.2deg)}
+  13%{transform:translate(34.0px,197.7px) rotate(-21.8deg)}
+  14%{transform:translate(46.7px,193.4px) rotate(-15.7deg)}
+  15%{transform:translate(59.8px,190.5px) rotate(-8.9deg)}
+  16%{transform:translate(73.2px,189.3px) rotate(-1.5deg)}
+  17%{transform:translate(86.6px,189.8px) rotate(6.4deg)}
+  18%{transform:translate(99.8px,192.2px) rotate(14.2deg)}
+  19%{transform:translate(112.6px,196.4px) rotate(21.7deg)}
+  20%{transform:translate(124.7px,202.1px) rotate(28.7deg)}
+  21%{transform:translate(136.1px,209.2px) rotate(34.8deg)}
+  22%{transform:translate(147.6px,216.0px) rotate(22.6deg)}
+  23%{transform:translate(160.6px,219.3px) rotate(6.5deg)}
+  24%{transform:translate(174.0px,219.1px) rotate(-7.5deg)}
+  25%{transform:translate(187.1px,216.3px) rotate(-16.4deg)}
+  26%{transform:translate(199.8px,212.0px) rotate(-20.3deg)}
+  27%{transform:translate(212.4px,207.3px) rotate(-19.6deg)}
+  28%{transform:translate(225.2px,203.3px) rotate(-13.9deg)}
+  29%{transform:translate(238.5px,201.4px) rotate(-1.5deg)}
+  30%{transform:translate(251.8px,203.1px) rotate(17.1deg)}
+  31%{transform:translate(263.7px,209.1px) rotate(35.1deg)}
+  32%{transform:translate(272.9px,218.6px) rotate(66.2deg)}
+  33%{transform:translate(272.0px,231.6px) rotate(118.2deg)}
+  34%{transform:translate(263.1px,241.5px) rotate(141.3deg)}
+  35%{transform:translate(251.8px,248.8px) rotate(152.0deg)}
+  36%{transform:translate(239.6px,254.4px) rotate(158.4deg)}
+  37%{transform:translate(226.9px,258.8px) rotate(162.8deg)}
+  38%{transform:translate(214.0px,262.4px) rotate(166.2deg)}
+  39%{transform:translate(200.9px,265.3px) rotate(168.9deg)}
+  40%{transform:translate(187.7px,267.6px) rotate(171.2deg)}
+  41%{transform:translate(174.6px,270.5px) rotate(171.4deg)}
+  42%{transform:translate(161.2px,271.2px) rotate(182.4deg)}
+  43%{transform:translate(147.9px,269.8px) rotate(189.2deg)}
+  44%{transform:translate(134.7px,267.3px) rotate(190.8deg)}
+  45%{transform:translate(121.4px,265.2px) rotate(186.5deg)}
+  46%{transform:translate(108.0px,264.8px) rotate(175.4deg)}
+  47%{transform:translate(95.0px,267.7px) rotate(158.8deg)}
+  48%{transform:translate(82.5px,272.7px) rotate(165.6deg)}
+  49%{transform:translate(69.2px,274.0px) rotate(183.0deg)}
+  50%{transform:translate(55.9px,271.9px) rotate(193.7deg)}
+  51%{transform:translate(43.0px,268.3px) rotate(195.7deg)}
+  52%{transform:translate(29.9px,265.4px) rotate(187.7deg)}
+  53%{transform:translate(16.5px,265.7px) rotate(167.3deg)}
+  54%{transform:translate(5.5px,272.7px) rotate(129.7deg)}
+  55%{transform:translate(-1.2px,284.2px) rotate(110.2deg)}
+  56%{transform:translate(-3.5px,297.4px) rotate(89.4deg)}
+  57%{transform:translate(-1.0px,310.5px) rotate(68.7deg)}
+  58%{transform:translate(6.0px,321.9px) rotate(49.2deg)}
+  59%{transform:translate(16.9px,322.6px) rotate(-22.5deg)}
+  60%{transform:translate(29.8px,319.1px) rotate(-8.1deg)}
+  61%{transform:translate(43.2px,318.7px) rotate(4.8deg)}
+  62%{transform:translate(56.4px,321.0px) rotate(13.4deg)}
+  63%{transform:translate(69.4px,324.6px) rotate(17.6deg)}
+  64%{transform:translate(82.1px,328.8px) rotate(17.6deg)}
+  65%{transform:translate(95.0px,332.4px) rotate(13.1deg)}
+  66%{transform:translate(108.3px,334.4px) rotate(3.1deg)}
+  67%{transform:translate(121.6px,333.4px) rotate(-12.7deg)}
+  68%{transform:translate(134.1px,328.5px) rotate(-29.8deg)}
+  69%{transform:translate(146.6px,324.7px) rotate(8.9deg)}
+  70%{transform:translate(159.1px,327.2px) rotate(-46.0deg)}
+  71%{transform:translate(171.3px,322.1px) rotate(-20.3deg)}
+  72%{transform:translate(183.8px,317.1px) rotate(-22.6deg)}
+  73%{transform:translate(196.1px,311.8px) rotate(-24.6deg)}
+  74%{transform:translate(208.2px,306.0px) rotate(-26.4deg)}
+  75%{transform:translate(220.1px,299.9px) rotate(-27.9deg)}
+  76%{transform:translate(231.9px,293.4px) rotate(-29.3deg)}
+  77%{transform:translate(243.6px,286.7px) rotate(-30.5deg)}
+  78%{transform:translate(255.1px,279.8px) rotate(-31.6deg)}
+  79%{transform:translate(266.4px,272.7px) rotate(-32.5deg)}
+  80%{transform:translate(277.7px,265.4px) rotate(-33.4deg)}
+  81%{transform:translate(288.9px,257.9px) rotate(-34.2deg)}
+  82%{transform:translate(299.9px,250.3px) rotate(-34.9deg)}
+  83%{transform:translate(310.9px,242.6px) rotate(-35.5deg)}
+  84%{transform:translate(321.8px,234.7px) rotate(-36.0deg)}
+  85%{transform:translate(332.6px,226.8px) rotate(-36.5deg)}
+  86%{transform:translate(343.4px,218.8px) rotate(-36.9deg)}
+  87%{transform:translate(354.1px,210.6px) rotate(-37.3deg)}
+  88%{transform:translate(364.8px,202.5px) rotate(-37.6deg)}
+  89%{transform:translate(375.4px,194.3px) rotate(-37.9deg)}
+  90%{transform:translate(386.0px,186.0px) rotate(-38.0deg)}
+  91%{transform:translate(396.6px,177.7px) rotate(-38.1deg)}
+  92%{transform:translate(406.7px,169.0px) rotate(-39.6deg)}
+  93%{transform:translate(417.6px,161.1px) rotate(-32.3deg)}
+  94%{transform:translate(429.4px,154.8px) rotate(-23.5deg)}
+  95%{transform:translate(442.2px,150.6px) rotate(-13.2deg)}
+  96%{transform:translate(455.4px,148.8px) rotate(-1.8deg)}
+  97%{transform:translate(468.8px,149.8px) rotate(9.9deg)}
+  98%{transform:translate(481.7px,153.4px) rotate(21.4deg)}
+  99%{transform:translate(493.7px,159.5px) rotate(33.0deg)}
+  100%{opacity:1; transform:translate(504.0px,168.0px) rotate(46.7deg)}
 }
-
