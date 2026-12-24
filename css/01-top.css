@@ -62,19 +62,19 @@ body{
 .line{
   position:absolute; left:10px;
   margin:0; padding:0;
-  font-size:56px; font-weight:700; font-style:italic;
+  font-size:41px; font-weight:700; font-style:italic;   /* Ver20：店名を大文字に。56px の小文字まじりと同じ横幅になる大きさ（豆がなぞる動きと合わせる） */
   letter-spacing:.005em;
   line-height:1;
   color:var(--ink);
   white-space:nowrap;
 }
 .line b{font-weight:700}
-.line:nth-of-type(1){top:182px}
-.line:nth-of-type(2){top:240px; color:var(--enji)}
-.line:nth-of-type(3){top:298px}
+.line:nth-of-type(1){top:190px}
+.line:nth-of-type(2){top:248px; color:var(--enji)}
+.line:nth-of-type(3){top:306px}
 
 /* なぞり表示：1行目 左→右 / 2行目 右→左 / 3行目 左→右（逆S字） */
-.line span{display:inline-block}
+.line span{display:inline-block; padding-right:.12em}   /* 斜体の右端が切れないように（Ver20） */
 .line:nth-of-type(1) span{
   clip-path:inset(0 100% 0 0);
   animation:revealLR calc(var(--bean-dur)*.21) linear forwards;
