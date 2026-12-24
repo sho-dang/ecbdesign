@@ -1,4 +1,4 @@
-/* Encounter Coffee Beans — 商品リストと商品ページの補助（Ver12・04-items.js／Ver13 で表記を日本語に／Ver16 で説明文の表）
+/* Encounter Coffee Beans — 商品リストと商品ページの補助（Ver12・04-items.js／Ver13 で表記を日本語に／Ver16 で説明文の表／Ver20 で「戻る」の位置）
 
    ・トップの商品一覧
        商品名に「100g」「50g」が入っている同じ銘柄の商品を1行にまとめ、
@@ -11,6 +11,9 @@
    ・商品ページの説明文（Ver16）
        空行で区切られた段落のうち、すべての行が「項目：値」の段落（3行以上）だけを2列の表にします。
        BASE の商品説明は文字のまま登録し、表への変換はこのファイルが行います。
+       「銘柄：」の行は本のメニューの名前を作るためのもの（05-book-data.js）なので、表には出しません（Ver20）。
+   ・商品ページから商品一覧へ戻ったとき（Ver20）
+       「← 商品一覧へ戻る」やブラウザの「戻る」で戻ると、見ていた銘柄の行までスクロールします。
    ・価格の表記（Ver13）
        BASE が出力する「¥1,150」を、商品一覧・商品ページでは「1,150円」と表示します。
        （カート・送料案内・決済画面は BASE の表示のため「¥」のままです）
@@ -140,8 +143,9 @@
     list.appendChild(frag);
     list.setAttribute("data-ecb-grouped", "1");
 
-    /* 他のページから「商品一覧」で来たときは、並べ替えで位置がずれるので合わせ直す */
-    if (location.hash === "#item-list"){
+    /* 他のページから「商品一覧」で来たときは、並べ替えで位置がずれるので合わせ直す
+       （商品ページから戻ったときは returnToItem が、見ていた銘柄の行に合わせる） */
+    if (location.hash === "#item-list" && !returnKey){
       var sec = document.getElementById("item-list");
       if (sec) sec.scrollIntoView();
     }
@@ -176,6 +180,49 @@
     row.classList.add("is-target");
     setTimeout(function(){ row.classList.remove("is-target"); }, 2200);
   }, true);
+
+  /* ── 商品ページから戻ったとき、見ていた銘柄の行へ（Ver20） ──
+     商品ページで銘柄を覚えておき（このタブの中だけ）、トップで一度だけ使います。
+     サイドメニューの「商品一覧」から来たときは、これまでどおり商品一覧の先頭です。 */
+  var LAST = "ecb-last-item", BACK = "ecb-back-link";
+  function store(k, v){
+    try {
+      if (v === undefined){ var x = sessionStorage.getItem(k); sessionStorage.removeItem(k); return x || ""; }
+      sessionStorage.setItem(k, v);
+    } catch(e){ /* 使えない環境では、これまでどおりの動き */ }
+    return "";
+  }
+  var returnKey = "";
+  if (document.getElementById("item-list")){
+    var lastItem = store(LAST), byLink = store(BACK);
+    var nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    if (lastItem && (byLink || (nav && nav.type === "back_forward"))) returnKey = lastItem;
+    /* ブラウザが画面をそのまま復元したときは位置も戻っているので、覚えた銘柄だけ消す */
+    window.addEventListener("pageshow", function(ev){ if (ev.persisted){ store(LAST); store(BACK); } });
+  }
+  function rememberItem(){
+    var nameEl = document.querySelector(".ecb-detail__name");
+    var a = document.querySelector(".ecb-detail__back a");
+    if (!nameEl) return;
+    var info = parseTitle(nameEl.textContent);
+    var key = info ? info.key : keyOf(nameEl.textContent);
+    store(LAST, key);
+    window.addEventListener("pageshow", function(){ store(LAST, key); });
+    if (a) a.addEventListener("click", function(){ store(LAST, key); store(BACK, "1"); });
+  }
+  function returnToItem(){
+    if (!returnKey) return;
+    var row = findRow(returnKey) || document.getElementById("item-list");
+    var stop = false;
+    function go(){ if (!stop) row.scrollIntoView({ behavior: "instant", block: row.id === "item-list" ? "start" : "center" }); }
+    /* 本や画像の読み込みで高さが変わるため、少しの間だけ合わせ直す。お客様が動かしたらやめる */
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function(t){
+      window.addEventListener(t, function(){ stop = true; }, { passive: true, once: true });
+    });
+    go();
+    [150, 500, 1000].forEach(function(ms){ setTimeout(go, ms); });
+    window.addEventListener("load", function(){ go(); setTimeout(go, 200); });
+  }
 
   /* ── 商品ページ：同じ銘柄の別の内容量への切り替え ── */
   function sizeSelector(){
@@ -223,7 +270,9 @@
       if (!lines.length) return;
       var rows = lines.map(function(l){ return l.match(KV); });
       if (lines.length >= 3 && rows.every(Boolean)){
-        out.push('<table class="ecb-spec"><tbody>' + rows.map(function(m){
+        out.push('<table class="ecb-spec"><tbody>' + rows.filter(function(m){
+          return m[1].trim() !== "銘柄";                    // 本のメニュー用の項目なので表には出さない（Ver20）
+        }).map(function(m){
           return '<tr><th scope="row">' + m[1].trim() + '</th><td>' + m[2].trim() + '</td></tr>';
         }).join("") + '</tbody></table>');
       } else {
@@ -239,6 +288,8 @@
     groupItemList();
     sizeSelector();
     formatDetail();
+    rememberItem();
+    returnToItem();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
