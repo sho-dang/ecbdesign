@@ -17,7 +17,7 @@
   font-family:'Shippori Mincho',serif;
   font-size:16px; letter-spacing:.14em;
 }
-/* 店名（文字ロゴ）を「Encounter／Coffee Beans」の2行で表示（Ver14）
+/* 店名（文字ロゴ）を「ENCOUNTER／COFFEE BEANS」の2行で表示（Ver14／Ver20 で大文字に）
    2行に分ける処理は base-paste.html のヘッダー直後の小さなスクリプトです。
    ロゴ画像を登録したときや店名を変えたときは、何もせず元の表示のままになります。 */
 .base-logo .logoText{ display:inline-block; line-height:1.35 }
@@ -34,6 +34,12 @@
   list-style-type:none;
 }
 .base-menu li.cart{ margin-right:20px; margin-left:20px; }
+
+/* Ver20：店名を大文字にして幅が増えた分、狭い画面ではカートまわりの余白を詰めて横にはみ出さないようにする */
+@media (max-width:359px){
+  .base-header{ gap:8px }
+  .base-menu li.cart{ margin-right:0; margin-left:10px }
+}
 
 /* PCではサイドバーが左にあるので、アイコン分の余白は不要 */
 @media (min-width:900px){
