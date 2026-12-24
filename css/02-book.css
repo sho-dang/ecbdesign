@@ -20,9 +20,6 @@
   overflow:hidden;                /* めくり中の一時的なはみ出しを遮断 */
   contain:layout size paint;      /* 内部の変形が外側レイアウトに影響しないようにする */
 }
-/* Ver20：本の組み立てが終わるまでは見せず、できあがったらふわっと出す（印 ecb-wait はテンプレートのスクリプトが付け外しする） */
-.book-wrap, .book-controls{ transition:opacity .35s ease }
-.ecb-wait .book-wrap, .ecb-wait .book-controls{ opacity:0 }
 /* 本体は枠にぴったり収め、拡大方向の変形を無効化 */
 #book{width:var(--book-w) !important; height:var(--book-h) !important}
 #book .stf__parent{width:var(--book-w) !important; height:var(--book-h) !important}
