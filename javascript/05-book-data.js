@@ -5,7 +5,8 @@
 
    ・どのページに載せるか … 商品説明の「焙煎度：」（無いときは商品名の中の焙煎度）
                               浅煎り／中煎り／中深煎り／深煎り の順にページを作ります（商品が無い焙煎度のページは作りません）
-   ・本に出す名前        … 商品説明の「生産国：」と「銘柄：」を並べたもの（例：グアテマラ　レタナ）
+   ・本に出す名前        … 商品説明の「生産国：」と、下の SHORT_NAMES のうち商品名に入っている短い名前を並べたもの
+                              （例：グアテマラ　レタナ。Ver20 で商品説明の「銘柄：」の行をやめたため）
                               どちらかが無いときは、商品名から内容量と焙煎度を除いたもの
    ・価格                 … 同じ銘柄の 100g／50g などをまとめ、内容量の大きい順に「100g 1,150円」の形で表示
    ・並び順               … 商品一覧の並び順（BASE 管理画面の商品の並び順）
@@ -27,6 +28,9 @@
   var ROASTS = ["浅煎り", "中煎り", "中深煎り", "深煎り"];
   var ROAST_FIND = ["中深煎り", "中煎り", "深煎り", "浅煎り"];   // 「中深煎り」を先に探す（「深煎り」を含むため）
   var PER_PAGE = 4;
+  /* 本に出す短い名前（Ver20）。商品名にこの言葉が入っていれば「生産国　短い名前」で表示する。
+     新しい豆を増やすときは、ここに足す（足さないときは商品名がそのまま出る） */
+  var SHORT_NAMES = ["シドラ", "ラミレス", "アマレロ", "ブルーアイ", "イトゥンピ", "イザベラ", "ナリーニョ", "レタナ"];
 
   /* ── 文字の整え方（04-items.js と同じ考え方） ── */
   var SIZE_RE = /[（(【\[［]?\s*([0-9０-９]+)\s*[gｇGＧ](?![a-zA-Zａ-ｚＡ-Ｚ])\s*[）)】\]］]?/;
@@ -43,6 +47,11 @@
   }
   function findRoast(text){
     for (var i = 0; i < ROAST_FIND.length; i++){ if (String(text || "").indexOf(ROAST_FIND[i]) >= 0) return ROAST_FIND[i]; }
+    return "";
+  }
+
+  function shortName(title){
+    for (var i = 0; i < SHORT_NAMES.length; i++){ if (String(title || "").indexOf(SHORT_NAMES[i]) >= 0) return SHORT_NAMES[i]; }
     return "";
   }
 
@@ -78,7 +87,8 @@
     var roast = findRoast(spec["焙煎度"]) || findRoast(title);
     if (!roast || !bean) return;                                   // 焙煎度が分からない商品は本に載せない
 
-    var label = (spec["生産国"] && spec["銘柄"]) ? clean(spec["生産国"]) + "　" + clean(spec["銘柄"])
+    var brand = spec["銘柄"] || shortName(bean);                    // 「銘柄：」の行があればそちらを優先
+    var label = (spec["生産国"] && brand) ? clean(spec["生産国"]) + "　" + clean(brand)
               : clean(bean.replace(roast, ""));
     var key = keyOf(bean);
     var g = null;
